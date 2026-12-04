@@ -2,7 +2,7 @@
 
 **Scope:** bulk (spot) analyses from the laboratory's Agilent ICP-MS, reduced to concentrations (µg/g, ppm) in Ilaps-v2. Imaging and line scans are not covered.
 **Applies to:** all reduction of laser ablation data in the laboratory.
-**Written:** 2026-11-04, tested on the October 2026 Victor sample set (USGS reference materials plus VG samples, all as lithium borate fused beads). Fused-bead section added 2026-11-04. Updated 2026-11-20: Make Iolite log, single-spot import and internal standard loading in Ilaps. Updated 2026-11-23: manual peak editing. Updated 2026-12-04: background methods and manual blank editing.
+**Written:** 2026-11-04, tested on the October 2026 Victor sample set (USGS reference materials plus VG samples, all as lithium borate fused beads). Fused-bead section added 2026-11-04. Updated 2026-11-20: Make Iolite log, single-spot import and internal standard loading in Ilaps. Updated 2026-11-23: manual peak editing. Updated 2026-12-04: background methods and manual blank editing; version numbers and update script.
 
 ---
 
@@ -33,7 +33,7 @@ Both cases end in the same Ilaps workflow: calibrate on a reference material, co
    ```bash
    ilaps/bin/pip install --no-deps -e ~/Tools/imgMS-vt
    ```
-   Check: `ilaps/bin/python -c "import imgMS; print(imgMS.__file__)"` returns a path in `imgMS-vt`. With the original imgMS (0.2.12), pandas must be older than 2.0 (`ilaps/bin/pip install "pandas<2"`), otherwise **Report** and **Export stats** fail without an error message.
+   Check: `ilaps/bin/python -c "import imgMS; print(imgMS.__file__, imgMS.__version__)"` returns a path in `imgMS-vt` (editable copy) or `site-packages`, and the fork version (0.3.0 or newer). With the original imgMS (0.2.12), pandas must be older than 2.0 (`ilaps/bin/pip install "pandas<2"`), otherwise **Report** and **Export stats** fail without an error message.
 3. **Reference materials (`SRM.xlsx`).** Ilaps reads `SRM.xlsx` in the Ilaps folder (not the copy in `test_data/`). Before a new reference material can be used:
    - Add one row per material. Column A is the name, spelled exactly as the peaks will be named (e.g. `BCR-2`, `AGV-2a`, `W-2b`).
    - Element columns (`Si`, `Ca`, `Fe`, …) are in **µg/g (ppm) of the element**, not oxide wt%. Convert oxides with the factors in section 7.4.
@@ -41,6 +41,7 @@ Both cases end in the same Ilaps workflow: calibrate on a reference material, co
    - Back up the file before editing. Close it in Excel/LibreOffice before running Ilaps.
 
    Currently in `SRM.xlsx`: NIST610, NIST612, NIST614, AGV-2a, BCR-2, BHVO-2, BIR-1a, RGM-2, SBC-1, SDC-1, W-2b.
+4. **Updating.** Close Ilaps, then on macOS double-click `update.command` in the Ilaps folder (a Terminal window opens), or on Linux run `./update.sh`. The script updates Ilaps and imgMS from GitHub, adds any newly required packages without upgrading the others, and prints the installed versions. A local editable copy of imgMS (2, for work on imgMS itself) is left unchanged and is updated with `git pull` in its own folder. The window title shows the versions in use, e.g. `Ilaps (VT 1.0, imgMS 0.3.0)`; state them with results. If the installed imgMS is older than Ilaps requires, Ilaps shows **Update needed** at start-up.
 
 ---
 
@@ -449,7 +450,7 @@ For each session, before using sample results:
    Reference result (Oct 28 2026, BCR-2 calibrant, Si28 internal standard): AGV-2a median recovery 1.01; Si 1.00, Ca 1.03, Fe 1.00, Sr 1.03, La 1.01.
 4. **Repeats:** use the `2*std` rows in the *Export stats* `Stats` sheet; investigate spots shown in red in `Outliers`.
 5. **Manual edits:** review the `peak_edits` sheet of the export, if present, and report which spots were edited and why (6.2.1).
-6. **Keep for the record:** the raw runs, the combined/Param/Iolite files, any peak edits file, the EPMA table, both exports, and a note of the settings used (calibrant, background method, IS isotope, TS settings).
+6. **Keep for the record:** the Ilaps and imgMS versions (window title), the raw runs, the combined/Param/Iolite files, any peak edits file, the EPMA table, both exports, and a note of the settings used (calibrant, background method, IS isotope, TS settings).
 
 ---
 

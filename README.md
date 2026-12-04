@@ -22,6 +22,14 @@ Changes from the original:
 - `SRM.xlsx` holds the lab's reference material values.
 - Tests: `ilaps/bin/python -m unittest discover tests` (from the Ilaps folder).
 
+### Installing and updating
+
+Python 3.10. In the Ilaps folder: `python3.10 -m venv ilaps`, `ilaps/bin/pip install -r requirements.txt`, then `ilaps/bin/python GUI.py`.
+
+To update, close Ilaps and double-click `update.command` (macOS) or run `./update.sh` (Linux). The window title shows the versions in use; Ilaps warns at start-up when the installed imgMS is older than it requires.
+
+Versions: `ilaps_version.py` holds the Ilaps fork version and `REQUIRED_IMGMS`; imgMS-vt holds its version in `imgMS/__init__.py`. Raise the version with every change, and raise `REQUIRED_IMGMS` when Ilaps needs a newer imgMS.
+
 The original README follows.
 
 ## About Ilaps

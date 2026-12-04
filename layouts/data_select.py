@@ -102,7 +102,8 @@ class DataSelect(QWidget):
             error_popup.notify('Import the data and click Select before editing peaks.')
             return
         had_results = data.means is not None
-        editor = PeakEditor(self.parent, data, self.parent.welcome.dataEntry1.text().strip())
+        editor = PeakEditor(self.parent, data, self.parent.welcome.dataEntry1.text().strip(),
+                            bulk=self.parent.bulk_analysis)
         editor.exec_()
         if not editor.changed:
             return

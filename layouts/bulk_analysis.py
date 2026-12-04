@@ -65,6 +65,17 @@ class BulkAnalysis(QWidget):
         self.signaldriftBox = QCheckBox('Drift Correction')
         layout.addWidget(self.signaldriftBox, 1, 5)
 
+        self.backgroundLbl = QLabel('Background')
+        layout.addWidget(self.backgroundLbl, 2, 0)
+        self.backgroundCombo = QComboBox()
+        self.backgroundCombo.addItems(list(self.BACKGROUND_METHODS))
+        self.backgroundCombo.setToolTip(
+            'Background subtracted from each spot. As detection limit: the method set in Detection limit '
+            '(all = adjacent readings). Adjacent readings: line between the blank readings next to the spot. '
+            'Interval median / mode: median or half-sample mode of the blank interval before and after the '
+            'spot (automatic interval, or set in Edit peaks), joined by a line.')
+        layout.addWidget(self.backgroundCombo, 2, 1, 1, 2)
+
         self.averageBtn = QPushButton('Average')
         layout.addWidget(self.averageBtn, 0, 6)
         self.averageBtn.clicked.connect(self.average)
@@ -134,7 +145,7 @@ class BulkAnalysis(QWidget):
 
         # calculate average
         self.parent.Data.average_isotopes(
-            despiked=despiking, bcgcor_method=scale, method=method)
+            despiked=despiking, bcgcor_method=self.background_method(), method=method)
 
         # check length of names vs peaks
         if len(self.parent.Data.names) != len(self.parent.Data.means.index):
@@ -199,6 +210,14 @@ class BulkAnalysis(QWidget):
         self.table.table['Quantified'].setModel(model)
 
         self.table.show_tab(2)
+
+    BACKGROUND_METHODS = {'as detection limit': None, 'adjacent readings': 'all',
+                          'interval median': 'median', 'interval mode': 'mode'}
+
+    def background_method(self):
+        """imgMS background method for the Background setting."""
+        method = self.BACKGROUND_METHODS[self.backgroundCombo.currentText()]
+        return method or self.lodCombo.currentText()
 
     def clear_results(self):
         """

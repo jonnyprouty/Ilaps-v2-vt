@@ -12,6 +12,7 @@ from layouts.show_data import ShowData
 from layouts.error_log import ErrorLog
 from style import IlapsStyle
 import error_popup
+import ilaps_version
 
 
 class MainWindow(QMainWindow):
@@ -19,7 +20,7 @@ class MainWindow(QMainWindow):
     def __init__(self, *args, **kwargs):
         super(MainWindow, self).__init__(*args, **kwargs)
         self.setGeometry(50, 50, 1500, 1000)
-        self.setWindowTitle("Ilaps")
+        self.setWindowTitle(f"Ilaps (VT {ilaps_version.__version__}, imgMS {ilaps_version.imgms_version()})")
         self.setWindowIcon(QtGui.QIcon('./imgs/ilaps.png'))
 
         self.init_gui()
@@ -113,5 +114,10 @@ app = QApplication(sys.argv)
 window = MainWindow()
 error_popup.install(window)
 window.show()
+if ilaps_version.imgms_outdated():
+    QMessageBox.warning(window, 'Update needed', f'This Ilaps needs imgMS {ilaps_version.REQUIRED_IMGMS} or newer, '
+                        f'but imgMS {ilaps_version.imgms_version()} is installed, so some functions will fail or '
+                        'give different results.\n\nClose Ilaps and run the update: double-click update.command '
+                        '(macOS) or run ./update.sh in the Ilaps folder.')
 
 app.exec_()

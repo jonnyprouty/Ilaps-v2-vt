@@ -2,7 +2,7 @@
 
 **Scope:** bulk (spot) analyses from the laboratory's Agilent ICP-MS, reduced to concentrations (µg/g, ppm) in Ilaps-v2. Imaging and line scans are not covered.
 **Applies to:** all reduction of laser ablation data in the laboratory.
-**Written:** 2026-11-04, tested on the October 2026 Victor sample set (USGS reference materials plus VG samples, all as lithium borate fused beads). Fused-bead section added 2026-11-04. Updated 2026-11-20: Make Iolite log, single-spot import and internal standard loading in Ilaps. Updated 2026-11-23: manual peak editing.
+**Written:** 2026-11-04, tested on the October 2026 Victor sample set (USGS reference materials plus VG samples, all as lithium borate fused beads). Fused-bead section added 2026-11-04. Updated 2026-11-20: Make Iolite log, single-spot import and internal standard loading in Ilaps. Updated 2026-11-23: manual peak editing. Updated 2026-12-04: background methods and manual blank editing.
 
 ---
 
@@ -177,9 +177,15 @@ After **Select**, click **Edit peaks...**. Each spot is displayed separately, wi
 5. **Save edits...** writes a `.json` file (by default `<data file>_peak_edits.json`). **Load edits...** restores it after **Select** on the same data; a file with a different number of peaks or different names is rejected.
 6. Close the editor and run **Average** and **Quantification** again. Changing a window clears earlier results.
 
-Readings removed from a spot are used **neither as signal nor as background**; the blank on each side of the spot is unchanged. Spots that were not edited give the same results as without the editor. A window cannot overlap a neighbouring spot, and at least 3 readings of signal must remain. Selecting again discards the edits, after confirmation.
+**Background (blank) editing.** Set **Edit** to `Background`. The blank used for the spot is shaded red, rejected blank is hatched, and the dashed line is the background under the spot for the method in **Background** (the same setting as on *Bulk analysis*).
 
-Edits apply to bulk analysis, not to elemental maps. Use Method `intensity`: with `integral`, a shortened window lowers the result. Apply one documented criterion to samples and standards, and record the reason for each edit. Export and Export stats list every edit in a `peak_edits` sheet.
+- **Blank windows for one spot:** drag the red lines, or enter the times. A side that is not edited stays automatic (with the outlier filter); untick **Blank before** or **Blank after** to use one side only (the background is then constant). **Automatic blank** restores both sides. A blank window cannot overlap any spot.
+- **Reject blank:** switch on **Reject blank** and drag across blank readings (e.g. a spike or a washout tail). Rejected readings are left out of the background of **every** spot that uses them, including the neighbouring spot that shares the same blank, and out of the detection limit. Right-click a rejected interval to restore it; **Restore rejected blank** restores those around the current spot.
+- Manual blank windows are used by the interval methods. With adjacent readings, the reading of the window next to the spot is used (marked with a dot).
+
+Readings removed from a spot's signal are used **neither as signal nor as background**; the blank on each side of the spot is unchanged. Spots that were not edited give the same results as without the editor. A window cannot overlap a neighbouring spot, and at least 3 readings of signal must remain. Selecting again discards the edits, after confirmation.
+
+Edits apply to bulk analysis, not to elemental maps. Use Method `intensity`: with `integral`, a shortened window lowers the result. Apply one documented criterion to samples and standards, and record the reason for each edit. Export and Export stats list every edit in a `peak_edits` sheet (signal windows, exclusions and blank windows) and, if any blank was rejected, a `rejected_blank` sheet.
 
 ### 6.3 Averaging and calibration (Bulk analysis screen)
 
@@ -187,7 +193,8 @@ Settings:
 
 | Setting | Use | Why |
 |---|---|---|
-| Detection limit | **`all`** | This box also sets how background is subtracted. `all` uses each spot's own neighbouring blank. The default `beginning` subtracts the first blank of the file from every spot. |
+| Detection limit | **`all`** | Blank used for the detection limit: `all` uses the blank of the whole run, the default `beginning` only the first blank. With Background `as detection limit`, it also sets the background (`all` = adjacent readings). |
+| Background | `as detection limit` (with Detection limit `all`), or `interval median` / `interval mode` | Background subtracted from each spot. **Adjacent readings** (Ilaps' method, used for the October 2026 results): a line between the single blank readings next to the spot. **Interval median** / **interval mode** (half-sample mode): the median or mode of the blank interval before and after the spot, joined by a line; less sensitive to a noisy blank reading or a washout tail next to the spot. The interval is the automatic blank window with Ilaps' percentile outlier filter, or a window set in **Edit peaks** (6.2.1). Use one method for all samples and standards of a session, and report it. |
 | Despiking | `True` | Removes single-reading spikes. |
 | Method | **`intensity`** | Mean count rate. `integral` sums over time, so spots ablated longer read higher. |
 | Peak ablation time | leave blank | Only used with `integral`. |
@@ -442,7 +449,7 @@ For each session, before using sample results:
    Reference result (Oct 28 2026, BCR-2 calibrant, Si28 internal standard): AGV-2a median recovery 1.01; Si 1.00, Ca 1.03, Fe 1.00, Sr 1.03, La 1.01.
 4. **Repeats:** use the `2*std` rows in the *Export stats* `Stats` sheet; investigate spots shown in red in `Outliers`.
 5. **Manual edits:** review the `peak_edits` sheet of the export, if present, and report which spots were edited and why (6.2.1).
-6. **Keep for the record:** the raw runs, the combined/Param/Iolite files, any peak edits file, the EPMA table, both exports, and a note of the settings used (calibrant, IS isotope, TS settings).
+6. **Keep for the record:** the raw runs, the combined/Param/Iolite files, any peak edits file, the EPMA table, both exports, and a note of the settings used (calibrant, background method, IS isotope, TS settings).
 
 ---
 
